@@ -1,0 +1,21 @@
+# Fichiers compilés
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Fichiers générés par Code::Blocks
+bin/
+obj/
+*.depend
+*.layout
+
+# Configuration personnelle
+.vscode/
+.DS_Store
+Thumbs.db

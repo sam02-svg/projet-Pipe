@@ -1,9 +1,10 @@
-/* interaction.c - Membre H : interaction joueur
- * Relu par : Membre S
+/* interaction.c - Hanane : interaction joueur
+ * Relu par : Samira
+ * Usage de l'IA: structure
  */
 #include "interaction.h"
-#include "grille.h"   /* Membre A : genererGrille, placerMalus, choisirEntreeSortie, restaurerPartie */
-#include "fluide.h"   /* Membre M : terminerPartie */
+#include "grille.h"   /* Andilath : genererGrille, placerMalus, choisirEntreeSortie, restaurerPartie */
+#include "fluide.h"   /* Maram : terminerPartie */
 
 /* Vrai si (x,y) est dans le rectangle [rx, rx+l[ x [ry, ry+h[ */
 static int dansRectangle(int x, int y, int rx, int ry, int l, int h)
@@ -13,7 +14,7 @@ static int dansRectangle(int x, int y, int rx, int ry, int l, int h)
 
 static int estMalus(TypeCase t)
 {
-    return t == MALUS_DECHARGE || t == MALUS_BOMBE;
+    return t == DECHARGE || t == BOMBE;
 }
 
 int pixelVersCase(int x, int y, int *ligne, int *colonne)
@@ -22,7 +23,7 @@ int pixelVersCase(int x, int y, int *ligne, int *colonne)
        d'un nombre negatif donnerait 0 et un clic hors grille
        serait pris pour la case 0. */
     if (!dansRectangle(x, y, GRILLE_X, GRILLE_Y,
-                       NB_COLONNES * TAILLE_CASE, NB_LIGNES * TAILLE_CASE))
+                       COLONNES * TAILLE_CASE, LIGNES * TAILLE_CASE))
         return 0;
 
     *colonne = (x - GRILLE_X) / TAILLE_CASE;
@@ -32,7 +33,7 @@ int pixelVersCase(int x, int y, int *ligne, int *colonne)
 
 Action clicCase(Partie *p, int ligne, int colonne)
 {
-    Case *c = &p->grille.cases[ligne][colonne];
+    Case *c = &p->grille[ligne][colonne];
     TypeCase temp;
 
     /* 1er clic : la case est cachee: on la revele
@@ -60,16 +61,16 @@ Action clicBouton(Partie *p, int x, int y)
         genererGrille(p);          /* nouvelle distribution     */
         placerMalus(p, 1);         /* niveau : a parametrer     */
         choisirEntreeSortie(p);    /* nouvelles entree / sortie */
-        p->etat = ETAT_ATTENTE;
+        p->etat = 0;   /* 0 = en cours (types.h de A) */
         return ACTION_NOUVEAU;
     }
     if (dansRectangle(x, y, BTN_REFAIRE_X, BTN_Y, BOUTON_L, BOUTON_H)) {
         restaurerPartie(p);        /* meme grille, tout remasque */
-        p->etat = ETAT_ATTENTE;
+        p->etat = 0;   /* 0 = en cours (types.h de A) */
         return ACTION_REFAIRE;
     }
     if (dansRectangle(x, y, BTN_TERMINER_X, BTN_Y, BOUTON_L, BOUTON_H)) {
-        if (p->etat == ETAT_EN_COURS) {
+        if (p->etat == 0) {   /* 0 = en cours */
             terminerPartie(p);     /* le fluide va au bout d'un coup */
             return ACTION_TERMINER;
         }
@@ -87,7 +88,7 @@ Action gererClic(Partie *p, int x, int y)
         return a;
 
     /* Partie finie : le damier ne reagit plus */
-    if (p->etat == ETAT_GAGNE || p->etat == ETAT_PERDU)
+    if (p->etat == 1 || p->etat == 2)   /* 1 = victoire, 2 = echec */
         return ACTION_AUCUNE;
 
     /* Clic sur le damier (autorise aussi pendant les 5 s d'attente

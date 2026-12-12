@@ -1,0 +1,10 @@
+# Graphe d'appels (Maram)
+
+main()
+- initialiser()      -> initSDL(), chargerImages()
+- nouvellePartie()   -> genererGrille(), placerMalus(), choisirEntreeSortie(), sauvegarderPartie()
+- boucleJeu()
+    - gererClic()      -> clicCase(), clicBouton()
+    - avancerFluide()  -> caseVoisine(), estConnecte(), appliquerDecharge(), declencherBombe()
+    - afficherJeu()    -> dessinerGrille(), dessinerSwap(), dessinerFluide(), dessinerBoutons()
+- libererRessources()
